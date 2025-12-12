@@ -8,13 +8,12 @@
 
       <div class="auth-right-wrap">
         <div class="form">
-          <h3 class="title">{{ $t('login.title') }}</h3>
-          <p class="sub-title">{{ $t('login.subTitle') }}</p>
+          <h3 class="title">{{ loginCopy.title }}</h3>
+          <p class="sub-title">{{ loginCopy.subTitle }}</p>
           <ElForm
             ref="formRef"
             :model="formData"
             :rules="rules"
-            :key="formKey"
             @keyup.enter="handleSubmit"
             style="margin-top: 25px"
           >
@@ -33,14 +32,14 @@
             <ElFormItem prop="username">
               <ElInput
                 class="custom-height"
-                :placeholder="$t('login.placeholder.username')"
+                :placeholder="loginCopy.placeholders.username"
                 v-model.trim="formData.username"
               />
             </ElFormItem>
             <ElFormItem prop="password">
               <ElInput
                 class="custom-height"
-                :placeholder="$t('login.placeholder.password')"
+                :placeholder="loginCopy.placeholders.password"
                 v-model.trim="formData.password"
                 type="password"
                 autocomplete="off"
@@ -57,9 +56,9 @@
                 <ArtDragVerify
                   ref="dragVerify"
                   v-model:value="isPassing"
-                  :text="$t('login.sliderText')"
+                  :text="loginCopy.slider.text"
                   textColor="var(--art-gray-700)"
-                  :successText="$t('login.sliderSuccessText')"
+                  :successText="loginCopy.slider.successText"
                   :progressBarBg="getCssVar('--el-color-primary')"
                   :background="isDark ? '#26272F' : '#F1F1F4'"
                   handlerBg="var(--default-box-color)"
@@ -69,16 +68,16 @@
                 class="absolute top-0 z-[1] px-px mt-2 text-xs text-[#f56c6c] tad-300"
                 :class="{ 'translate-y-10': !isPassing && isClickPass }"
               >
-                {{ $t('login.placeholder.slider') }}
+                {{ loginCopy.placeholders.slider }}
               </p>
             </div>
 
             <div class="flex-cb mt-2 text-sm">
               <ElCheckbox v-model="formData.rememberPassword">{{
-                $t('login.rememberPwd')
+                loginCopy.rememberPwd
               }}</ElCheckbox>
               <RouterLink class="text-theme" :to="{ name: 'ForgetPassword' }">{{
-                $t('login.forgetPwd')
+                loginCopy.forgetPwd
               }}</RouterLink>
             </div>
 
@@ -90,14 +89,14 @@
                 :loading="loading"
                 v-ripple
               >
-                {{ $t('login.btnText') }}
+                {{ loginCopy.btnText }}
               </ElButton>
             </div>
 
             <div class="mt-5 text-sm text-gray-600">
-              <span>{{ $t('login.noAccount') }}</span>
+              <span>{{ loginCopy.noAccount }}</span>
               <RouterLink class="text-theme" :to="{ name: 'Register' }">{{
-                $t('login.register')
+                loginCopy.register
               }}</RouterLink>
             </div>
           </ElForm>
@@ -111,7 +110,6 @@
   import AppConfig from '@/config'
   import { useUserStore } from '@/store/modules/user'
   import { getCssVar } from '@/utils/ui'
-  import { useI18n } from '@/locales'
   import { HttpError } from '@/utils/http/error'
   import { fetchLogin } from '@/api/auth'
   import { ElNotification, type FormInstance, type FormRules } from 'element-plus'
@@ -119,15 +117,36 @@
 
   defineOptions({ name: 'Login' })
 
+  const loginCopy = {
+    title: '欢迎回来',
+    subTitle: '输入您的账号和密码登录',
+    placeholders: {
+      username: '请输入账号',
+      password: '请输入密码',
+      slider: '请拖动滑块完成验证'
+    },
+    slider: {
+      text: '按住滑块拖动',
+      successText: '验证成功'
+    },
+    rememberPwd: '记住密码',
+    forgetPwd: '忘记密码',
+    btnText: '登录',
+    noAccount: '还没有账号？',
+    register: '注册',
+    roles: {
+      super: '超级管理员',
+      admin: '管理员',
+      user: '普通用户'
+    },
+    success: {
+      title: '登录成功',
+      message: '欢迎回来'
+    }
+  }
+
   const settingStore = useSettingStore()
   const { isDark } = storeToRefs(settingStore)
-  const { t, locale } = useI18n()
-  const formKey = ref(0)
-
-  // 监听语言切换，重置表单
-  watch(locale, () => {
-    formKey.value++
-  })
 
   type AccountKey = 'super' | 'admin' | 'user'
 
@@ -142,21 +161,21 @@
   const accounts = computed<Account[]>(() => [
     {
       key: 'super',
-      label: t('login.roles.super'),
+      label: loginCopy.roles.super,
       userName: 'Super',
       password: '123456',
       roles: ['R_SUPER']
     },
     {
       key: 'admin',
-      label: t('login.roles.admin'),
+      label: loginCopy.roles.admin,
       userName: 'Admin',
       password: '123456',
       roles: ['R_ADMIN']
     },
     {
       key: 'user',
-      label: t('login.roles.user'),
+      label: loginCopy.roles.user,
       userName: 'User',
       password: '123456',
       roles: ['R_USER']
@@ -182,8 +201,8 @@
   })
 
   const rules = computed<FormRules>(() => ({
-    username: [{ required: true, message: t('login.placeholder.username'), trigger: 'blur' }],
-    password: [{ required: true, message: t('login.placeholder.password'), trigger: 'blur' }]
+    username: [{ required: true, message: loginCopy.placeholders.username, trigger: 'blur' }],
+    password: [{ required: true, message: loginCopy.placeholders.password, trigger: 'blur' }]
   }))
 
   const loading = ref(false)
@@ -264,11 +283,11 @@
   const showLoginSuccessNotice = () => {
     setTimeout(() => {
       ElNotification({
-        title: t('login.success.title'),
+        title: loginCopy.success.title,
         type: 'success',
         duration: 2500,
         zIndex: 10000,
-        message: `${t('login.success.message')}, ${systemName}!`
+        message: `${loginCopy.success.message}, ${systemName}!`
       })
     }, 1000)
   }

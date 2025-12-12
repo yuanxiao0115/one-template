@@ -428,69 +428,7 @@ export const upgradeLogList = ref<UpgradeLog[]>([])
 
 // 清理语言文件
 async function cleanLanguageFiles() {
-  const languageFiles = [
-    { path: 'src/locales/langs/zh.json', name: '中文语言文件' },
-    { path: 'src/locales/langs/en.json', name: '英文语言文件' }
-  ]
-
-  for (const { path: langPath, name } of languageFiles) {
-    try {
-      const fullPath = path.resolve(process.cwd(), langPath)
-      const content = await fs.readFile(fullPath, 'utf-8')
-      const langData = JSON.parse(content)
-
-      const menusToRemove = [
-        'widgets',
-        'template',
-        'article',
-        'examples',
-        'safeguard',
-        'plan',
-        'help'
-      ]
-
-      if (langData.menus) {
-        menusToRemove.forEach((menuKey) => {
-          if (langData.menus[menuKey]) {
-            delete langData.menus[menuKey]
-          }
-        })
-
-        if (langData.menus.dashboard) {
-          if (langData.menus.dashboard.analysis) {
-            delete langData.menus.dashboard.analysis
-          }
-          if (langData.menus.dashboard.ecommerce) {
-            delete langData.menus.dashboard.ecommerce
-          }
-        }
-
-        if (langData.menus.system) {
-          const systemKeysToRemove = [
-            'nested',
-            'menu1',
-            'menu2',
-            'menu21',
-            'menu3',
-            'menu31',
-            'menu32',
-            'menu321'
-          ]
-          systemKeysToRemove.forEach((key) => {
-            if (langData.menus.system[key]) {
-              delete langData.menus.system[key]
-            }
-          })
-        }
-      }
-
-      await fs.writeFile(fullPath, JSON.stringify(langData, null, 2), 'utf-8')
-      console.log(`     ${icons.success} ${fmt.success(`清理${name}完成`)}`)
-    } catch (err) {
-      console.log(`     ${icons.error} ${fmt.error(`清理${name}失败`)}`)
-      console.log(`     ${fmt.dim('错误详情: ' + err)}`)
-    }
-  }
+  console.log(`     ${icons.info} ${fmt.info('当前项目仅使用固定中文文案，语言文件无需清理')}`)
 }
 
 // 清理快速入口组件

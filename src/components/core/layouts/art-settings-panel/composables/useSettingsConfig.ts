@@ -1,6 +1,5 @@
 import { computed } from 'vue'
-import { useI18n } from '@/locales'
-import { ContainerWidthEnum } from '@/enums/appEnum'
+import { ContainerWidthEnum, MenuTypeEnum, SystemThemeEnum } from '@/enums/appEnum'
 import AppConfig from '@/config'
 import { headerBarConfig } from '@/config/modules/headerBar'
 
@@ -8,21 +7,19 @@ import { headerBarConfig } from '@/config/modules/headerBar'
  * 设置项配置选项管理
  */
 export function useSettingsConfig() {
-  const { t } = useI18n()
-
   // 标签页风格选项
   const tabStyleOptions = computed(() => [
     {
       value: 'tab-default',
-      label: t('setting.tabStyle.default')
+      label: '默认'
     },
     {
       value: 'tab-card',
-      label: t('setting.tabStyle.card')
+      label: '卡片'
     },
     {
       value: 'tab-google',
-      label: t('setting.tabStyle.google')
+      label: '谷歌'
     }
   ])
 
@@ -30,23 +27,23 @@ export function useSettingsConfig() {
   const pageTransitionOptions = computed(() => [
     {
       value: '',
-      label: t('setting.transition.list.none')
+      label: '无动画'
     },
     {
       value: 'fade',
-      label: t('setting.transition.list.fade')
+      label: '淡入淡出'
     },
     {
       value: 'slide-left',
-      label: t('setting.transition.list.slideLeft')
+      label: '左侧滑入'
     },
     {
       value: 'slide-bottom',
-      label: t('setting.transition.list.slideBottom')
+      label: '下方滑入'
     },
     {
       value: 'slide-top',
-      label: t('setting.transition.list.slideTop')
+      label: '上方滑入'
     }
   ])
 
@@ -63,12 +60,12 @@ export function useSettingsConfig() {
   const containerWidthOptions = computed(() => [
     {
       value: ContainerWidthEnum.FULL,
-      label: t('setting.container.list[0]'),
+      label: '铺满',
       icon: 'icon-park-outline:auto-width'
     },
     {
       value: ContainerWidthEnum.BOXED,
-      label: t('setting.container.list[1]'),
+      label: '定宽',
       icon: 'ix:width'
     }
   ])
@@ -77,26 +74,45 @@ export function useSettingsConfig() {
   const boxStyleOptions = computed(() => [
     {
       value: 'border-mode',
-      label: t('setting.box.list[0]'),
+      label: '边框',
       type: 'border-mode' as const
     },
     {
       value: 'shadow-mode',
-      label: t('setting.box.list[1]'),
+      label: '阴影',
       type: 'shadow-mode' as const
     }
   ])
 
   // 从配置文件获取的选项
+  const themeLabelMap: Record<SystemThemeEnum, string> = {
+    [SystemThemeEnum.LIGHT]: '浅色',
+    [SystemThemeEnum.DARK]: '深色',
+    [SystemThemeEnum.AUTO]: '系统'
+  }
+
+  const menuLayoutLabelMap: Record<MenuTypeEnum, string> = {
+    [MenuTypeEnum.LEFT]: '垂直',
+    [MenuTypeEnum.TOP]: '水平',
+    [MenuTypeEnum.TOP_LEFT]: '混合',
+    [MenuTypeEnum.DUAL_MENU]: '双列'
+  }
+
   const configOptions = {
     // 主题色彩选项
     mainColors: AppConfig.systemMainColor,
 
     // 主题风格选项
-    themeList: AppConfig.settingThemeList,
+    themeList: AppConfig.settingThemeList.map((item) => ({
+      ...item,
+      label: themeLabelMap[item.theme] || item.name
+    })),
 
     // 菜单布局选项
-    menuLayoutList: AppConfig.menuLayoutList
+    menuLayoutList: AppConfig.menuLayoutList.map((item) => ({
+      ...item,
+      label: menuLayoutLabelMap[item.value] || item.name
+    }))
   }
 
   // 基础设置项配置
@@ -105,42 +121,42 @@ export function useSettingsConfig() {
     const allSettings = [
       {
         key: 'showWorkTab',
-        label: t('setting.basics.list.multiTab'),
+        label: '开启多标签栏',
         type: 'switch' as const,
         handler: 'workTab',
         headerBarKey: null // 不依赖headerBar配置
       },
       {
         key: 'uniqueOpened',
-        label: t('setting.basics.list.accordion'),
+        label: '侧边栏开启手风琴模式',
         type: 'switch' as const,
         handler: 'uniqueOpened',
         headerBarKey: null // 不依赖headerBar配置
       },
       {
         key: 'showMenuButton',
-        label: t('setting.basics.list.collapseSidebar'),
+        label: '显示折叠侧边栏按钮',
         type: 'switch' as const,
         handler: 'menuButton',
         headerBarKey: 'menuButton' as const
       },
       {
         key: 'showFastEnter',
-        label: t('setting.basics.list.fastEnter'),
+        label: '显示快速入口',
         type: 'switch' as const,
         handler: 'fastEnter',
         headerBarKey: 'fastEnter' as const
       },
       {
         key: 'showRefreshButton',
-        label: t('setting.basics.list.reloadPage'),
+        label: '显示重载页面按钮',
         type: 'switch' as const,
         handler: 'refreshButton',
         headerBarKey: 'refreshButton' as const
       },
       {
         key: 'showCrumbs',
-        label: t('setting.basics.list.breadcrumb'),
+        label: '显示全局面包屑导航',
         type: 'switch' as const,
         handler: 'crumbs',
         mobileHide: true,
@@ -148,28 +164,28 @@ export function useSettingsConfig() {
       },
       {
         key: 'showNprogress',
-        label: t('setting.basics.list.progressBar'),
+        label: '显示顶部进度条',
         type: 'switch' as const,
         handler: 'nprogress',
         headerBarKey: null // 不依赖headerBar配置
       },
       {
         key: 'colorWeak',
-        label: t('setting.basics.list.weakMode'),
+        label: '色弱模式',
         type: 'switch' as const,
         handler: 'colorWeak',
         headerBarKey: null // 不依赖headerBar配置
       },
       {
         key: 'watermarkVisible',
-        label: t('setting.basics.list.watermark'),
+        label: '全局水印',
         type: 'switch' as const,
         handler: 'watermark',
         headerBarKey: null // 不依赖headerBar配置
       },
       {
         key: 'menuOpenWidth',
-        label: t('setting.basics.list.menuWidth'),
+        label: '菜单宽度',
         type: 'input-number' as const,
         handler: 'menuOpenWidth',
         min: 180,
@@ -181,7 +197,7 @@ export function useSettingsConfig() {
       },
       {
         key: 'tabStyle',
-        label: t('setting.basics.list.tabStyle'),
+        label: '标签页风格',
         type: 'select' as const,
         handler: 'tabStyle',
         options: tabStyleOptions.value,
@@ -190,7 +206,7 @@ export function useSettingsConfig() {
       },
       {
         key: 'pageTransition',
-        label: t('setting.basics.list.pageTransition'),
+        label: '页面切换动画',
         type: 'select' as const,
         handler: 'pageTransition',
         options: pageTransitionOptions.value,
@@ -199,7 +215,7 @@ export function useSettingsConfig() {
       },
       {
         key: 'customRadius',
-        label: t('setting.basics.list.borderRadius'),
+        label: '自定义圆角',
         type: 'select' as const,
         handler: 'customRadius',
         options: customRadiusOptions,

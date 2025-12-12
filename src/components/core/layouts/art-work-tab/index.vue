@@ -86,7 +86,6 @@
 <script setup lang="ts">
   import { computed, onMounted, ref, watch, onUnmounted } from 'vue'
   import { LocationQueryRaw, useRoute, useRouter } from 'vue-router'
-  import { useI18n } from '@/locales'
   import { storeToRefs } from 'pinia'
 
   import { useWorktabStore } from '@/store/modules/worktab'
@@ -112,7 +111,15 @@
   type TabCloseType = 'current' | 'left' | 'right' | 'other' | 'all'
 
   // 基础设置
-  const { t } = useI18n()
+  const tabMenuText = {
+    refresh: '刷新',
+    fixed: '固定',
+    unfixed: '取消固定',
+    closeLeft: '关闭左侧',
+    closeRight: '关闭右侧',
+    closeOther: '关闭其他',
+    closeAll: '关闭全部'
+  }
   const store = useWorktabStore()
   const route = useRoute()
   const router = useRouter()
@@ -180,38 +187,38 @@
       return [
         {
           key: 'refresh',
-          label: t('worktab.btn.refresh'),
+          label: tabMenuText.refresh,
           icon: 'ri:refresh-line',
           disabled: !isCurrentTab
         },
         {
           key: 'fixed',
-          label: currentTab?.fixedTab ? t('worktab.btn.unfixed') : t('worktab.btn.fixed'),
+          label: currentTab?.fixedTab ? tabMenuText.unfixed : tabMenuText.fixed,
           icon: 'ri:pushpin-2-line',
           disabled: false,
           showLine: true
         },
         {
           key: 'left',
-          label: t('worktab.btn.closeLeft'),
+          label: tabMenuText.closeLeft,
           icon: 'ri:arrow-left-s-line',
           disabled: clickedIndex === 0 || fixedStatus.areAllLeftTabsFixed
         },
         {
           key: 'right',
-          label: t('worktab.btn.closeRight'),
+          label: tabMenuText.closeRight,
           icon: 'ri:arrow-right-s-line',
           disabled: isLastTab || fixedStatus.areAllRightTabsFixed
         },
         {
           key: 'other',
-          label: t('worktab.btn.closeOther'),
+          label: tabMenuText.closeOther,
           icon: 'ri:close-fill',
           disabled: isOneTab || fixedStatus.areAllOtherTabsFixed
         },
         {
           key: 'all',
-          label: t('worktab.btn.closeAll'),
+          label: tabMenuText.closeAll,
           icon: 'ri:close-circle-line',
           disabled: isOneTab || fixedStatus.areAllTabsFixed
         }

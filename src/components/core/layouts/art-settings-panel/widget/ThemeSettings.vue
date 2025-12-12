@@ -1,16 +1,16 @@
 <template>
-  <SectionTitle :title="$t('setting.theme.title')" />
+  <SectionTitle title="主题风格" />
   <div class="setting-box-wrap">
     <div
       class="setting-item"
-      v-for="(item, index) in configOptions.themeList"
+      v-for="item in configOptions.themeList"
       :key="item.theme"
       @click="switchThemeStyles(item.theme)"
     >
       <div class="box" :class="{ 'is-active': item.theme === systemThemeMode }">
         <img :src="item.img" />
       </div>
-      <p class="name">{{ $t(`setting.theme.list[${index}]`) }}</p>
+      <p class="name">{{ item.label }}</p>
     </div>
   </div>
 </template>

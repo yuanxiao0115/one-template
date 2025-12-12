@@ -8,21 +8,20 @@
 
       <div class="auth-right-wrap">
         <div class="form">
-          <h3 class="title">{{ $t('register.title') }}</h3>
-          <p class="sub-title">{{ $t('register.subTitle') }}</p>
+          <h3 class="title">{{ registerCopy.title }}</h3>
+          <p class="sub-title">{{ registerCopy.subTitle }}</p>
           <ElForm
             class="mt-7.5"
             ref="formRef"
             :model="formData"
             :rules="rules"
             label-position="top"
-            :key="formKey"
           >
             <ElFormItem prop="username">
               <ElInput
                 class="custom-height"
                 v-model.trim="formData.username"
-                :placeholder="$t('register.placeholder.username')"
+                :placeholder="registerCopy.placeholders.username"
               />
             </ElFormItem>
 
@@ -30,7 +29,7 @@
               <ElInput
                 class="custom-height"
                 v-model.trim="formData.password"
-                :placeholder="$t('register.placeholder.password')"
+                :placeholder="registerCopy.placeholders.password"
                 type="password"
                 autocomplete="off"
                 show-password
@@ -41,7 +40,7 @@
               <ElInput
                 class="custom-height"
                 v-model.trim="formData.confirmPassword"
-                :placeholder="$t('register.placeholder.confirmPassword')"
+                :placeholder="registerCopy.placeholders.confirmPassword"
                 type="password"
                 autocomplete="off"
                 @keyup.enter="register"
@@ -51,11 +50,11 @@
 
             <ElFormItem prop="agreement">
               <ElCheckbox v-model="formData.agreement">
-                {{ $t('register.agreeText') }}
+                {{ registerCopy.agreeText }}
                 <RouterLink
                   style="color: var(--theme-color); text-decoration: none"
                   to="/privacy-policy"
-                  >{{ $t('register.privacyPolicy') }}</RouterLink
+                  >{{ registerCopy.privacyPolicy }}</RouterLink
                 >
               </ElCheckbox>
             </ElFormItem>
@@ -68,14 +67,14 @@
                 :loading="loading"
                 v-ripple
               >
-                {{ $t('register.submitBtnText') }}
+                {{ registerCopy.submitBtnText }}
               </ElButton>
             </div>
 
             <div class="mt-5 text-sm text-g-600">
-              <span>{{ $t('register.hasAccount') }}</span>
+              <span>{{ registerCopy.hasAccount }}</span>
               <RouterLink class="text-theme" :to="{ name: 'Login' }">{{
-                $t('register.toLogin')
+                registerCopy.toLogin
               }}</RouterLink>
             </div>
           </ElForm>
@@ -86,7 +85,6 @@
 </template>
 
 <script setup lang="ts">
-  import { useI18n } from '@/locales'
   import type { FormInstance, FormRules } from 'element-plus'
 
   defineOptions({ name: 'Register' })
@@ -103,17 +101,32 @@
   const PASSWORD_MIN_LENGTH = 6
   const REDIRECT_DELAY = 1000
 
-  const { t, locale } = useI18n()
+  const registerCopy = {
+    title: '创建账号',
+    subTitle: '欢迎加入我们，请填写以下信息完成注册',
+    placeholders: {
+      username: '请输入账号',
+      password: '请输入密码',
+      confirmPassword: '请再次输入密码'
+    },
+    agreeText: '我同意',
+    privacyPolicy: '《隐私政策》',
+    submitBtnText: '注册',
+    hasAccount: '已有账号？',
+    toLogin: '去登录',
+    rules: {
+      confirmPasswordRequired: '请再次输入密码',
+      passwordMismatch: '两次输入密码不一致!',
+      usernameLength: '长度在 3 到 20 个字符',
+      passwordLength: '密码长度不能小于6位',
+      agreementRequired: '请同意隐私协议'
+    }
+  }
+
   const router = useRouter()
   const formRef = ref<FormInstance>()
 
   const loading = ref(false)
-  const formKey = ref(0)
-
-  // 监听语言切换，重置表单
-  watch(locale, () => {
-    formKey.value++
-  })
 
   const formData = reactive<RegisterForm>({
     username: '',
@@ -128,7 +141,7 @@
    */
   const validatePassword = (_rule: any, value: string, callback: (error?: Error) => void) => {
     if (!value) {
-      callback(new Error(t('register.placeholder.password')))
+      callback(new Error(registerCopy.placeholders.password))
       return
     }
 
@@ -149,12 +162,12 @@
     callback: (error?: Error) => void
   ) => {
     if (!value) {
-      callback(new Error(t('register.rule.confirmPasswordRequired')))
+      callback(new Error(registerCopy.rules.confirmPasswordRequired))
       return
     }
 
     if (value !== formData.password) {
-      callback(new Error(t('register.rule.passwordMismatch')))
+      callback(new Error(registerCopy.rules.passwordMismatch))
       return
     }
 
@@ -167,7 +180,7 @@
    */
   const validateAgreement = (_rule: any, value: boolean, callback: (error?: Error) => void) => {
     if (!value) {
-      callback(new Error(t('register.rule.agreementRequired')))
+      callback(new Error(registerCopy.rules.agreementRequired))
       return
     }
     callback()
@@ -175,17 +188,17 @@
 
   const rules = computed<FormRules<RegisterForm>>(() => ({
     username: [
-      { required: true, message: t('register.placeholder.username'), trigger: 'blur' },
+      { required: true, message: registerCopy.placeholders.username, trigger: 'blur' },
       {
         min: USERNAME_MIN_LENGTH,
         max: USERNAME_MAX_LENGTH,
-        message: t('register.rule.usernameLength'),
+        message: registerCopy.rules.usernameLength,
         trigger: 'blur'
       }
     ],
     password: [
       { required: true, validator: validatePassword, trigger: 'blur' },
-      { min: PASSWORD_MIN_LENGTH, message: t('register.rule.passwordLength'), trigger: 'blur' }
+      { min: PASSWORD_MIN_LENGTH, message: registerCopy.rules.passwordLength, trigger: 'blur' }
     ],
     confirmPassword: [{ required: true, validator: validateConfirmPassword, trigger: 'blur' }],
     agreement: [{ validator: validateAgreement, trigger: 'change' }]

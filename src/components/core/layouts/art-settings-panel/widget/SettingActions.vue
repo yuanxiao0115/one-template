@@ -3,12 +3,8 @@
   <div
     class="mt-10 flex gap-8 border-t border-[var(--default-border)] bg-[var(--art-bg-color)] pt-5"
   >
-    <ElButton type="primary" class="flex-1 !h-8" @click="handleCopyConfig">
-      {{ $t('setting.actions.copyConfig') }}
-    </ElButton>
-    <ElButton type="danger" plain class="flex-1 !h-8" @click="handleResetConfig">
-      {{ $t('setting.actions.resetConfig') }}
-    </ElButton>
+    <ElButton type="primary" class="flex-1 !h-8" @click="handleCopyConfig">复制配置</ElButton>
+    <ElButton type="danger" plain class="flex-1 !h-8" @click="handleResetConfig">重置配置</ElButton>
   </div>
 </template>
 
@@ -17,13 +13,11 @@
   import { useSettingStore } from '@/store/modules/setting'
   import { SETTING_DEFAULT_CONFIG } from '@/config/setting'
   import { useClipboard } from '@vueuse/core'
-  import { useI18n } from '@/locales'
   import { MenuThemeEnum } from '@/enums/appEnum'
   import { useTheme } from '@/hooks/core/useTheme'
 
   defineOptions({ name: 'SettingActions' })
 
-  const { t } = useI18n()
   const settingStore = useSettingStore()
   const { copy, copied } = useClipboard()
   const { switchThemeStyles } = useTheme()
@@ -136,13 +130,13 @@
 
       if (copied.value) {
         ElMessage.success({
-          message: t('setting.actions.copySuccess'),
+          message: '配置已复制到剪贴板，可粘贴到 src/config/setting.ts 文件中',
           duration: 3000
         })
       }
     } catch (error) {
       console.error('复制配置失败:', error)
-      ElMessage.error(t('setting.actions.copyFailed'))
+      ElMessage.error('复制失败，请重试')
     }
   }
 
@@ -225,7 +219,7 @@
       location.reload()
     } catch (error) {
       console.error('重置配置失败:', error)
-      ElMessage.error(t('setting.actions.resetFailed'))
+      ElMessage.error('重置失败，请刷新页面后重试')
     }
   }
 </script>

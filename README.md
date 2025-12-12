@@ -57,7 +57,6 @@ src
 ├─ config/               # 脚手架/业务配置（如 fastEnter、平台配置）
 ├─ directives/           # 自定义指令（core/business）
 ├─ hooks/                # 组合式函数（core & feature hooks）
-├─ locales/              # 中文文案中心（$t/ useI18n 使用）
 ├─ router/
 │  ├─ core               # 路由装载器、常量
 │  ├─ guards             # 前/后置守卫
@@ -68,7 +67,7 @@ src
 ├─ views/                # 页面级视图（auth/dashboard/system/result/...）
 ├─ plugins/              # 第三方插件封装
 ├─ mock/                 # 本地 mock 数据
-└─ main.ts               # 应用入口（注册 store/router/指令/文案插件/错误处理）
+└─ main.ts               # 应用入口（注册 store/router/指令/错误处理）
 ```
 
 ## 🧭 配置与环境
@@ -147,7 +146,7 @@ src
 | 需要新增业务模块？ | 使用 CLI `module:add` 或复制示例模块，填写 `module.config.ts`，注册 API/路由/store。 |
 | 如何让业务项目快速升级壳？ | 发布新版本 CLI/核心包，业务侧运行 `cli upgrade` 或 `pnpm up @art/core-shell`，按提示解决冲突。 |
 | 是否可以远程加载业务模块？ | 可以，将模块编译成独立 UMD/ESM，壳根据 manifest 通过 `import(/* @vite-ignore */ url)` 或 Module Federation 动态注入。 |
-| 如何调整界面文案？ | 修改 `src/locales/langs/zh.json` 中的字段，`$t`/`useI18n` 会自动读取最新内容。 |
+| 如何调整界面文案？ | 直接在对应组件或配置文件中修改中文文案，保存后即可生效。 |
 
 ---
 
